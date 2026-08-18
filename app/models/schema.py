@@ -119,6 +119,8 @@ class VideoParams(BaseModel):
     stroke_width: float = 1.5
     n_threads: Optional[int] = 2
     paragraph_number: int = Field(default=1, ge=1, le=10)
+    video_duration: int = Field(default=0, ge=0, le=3600)
+    generate_social_metadata: bool = Field(default=True)
     video_script_prompt: str = Field(default="", max_length=2000)
     custom_system_prompt: str = Field(default="", max_length=8000)
 
@@ -162,6 +164,8 @@ class VideoScriptParams:
       "video_subject": "春天的花海",
       "video_language": "",
       "paragraph_number": 1,
+      "video_duration": 0,
+      "generate_social_metadata": true,
       "video_script_prompt": "",
       "custom_system_prompt": ""
     }
@@ -170,6 +174,8 @@ class VideoScriptParams:
     video_subject: Optional[str] = "春天的花海"
     video_language: Optional[str] = ""
     paragraph_number: int = Field(default=1, ge=1, le=10)
+    video_duration: int = Field(default=0, ge=0, le=3600)
+    generate_social_metadata: bool = Field(default=True)
     video_script_prompt: str = Field(default="", max_length=2000)
     custom_system_prompt: str = Field(default="", max_length=8000)
 

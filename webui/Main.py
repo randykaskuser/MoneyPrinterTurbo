@@ -1412,6 +1412,39 @@ def _render_generation_logs(task_id):
     st.code("\n".join(log_records))
 
 
+def _render_social_metadata(task_id):
+    metadata_path = os.path.join(utils.task_dir(task_id), "social_metadata.json")
+    if not os.path.isfile(metadata_path):
+        return
+
+    try:
+        with open(metadata_path, "r", encoding="utf-8") as f:
+            metadata = json.load(f)
+    except Exception as e:
+        logger.warning(f"failed to read social metadata: {e}")
+        return
+
+    if not metadata:
+        return
+
+    st.markdown("### " + tr("Social Media Recommendations"))
+    tabs = st.tabs(["YouTube Shorts", "TikTok", "Instagram"])
+    
+    platforms = [("youtube_shorts", tabs[0]), ("tiktok", tabs[1]), ("instagram_reels", tabs[2])]
+    for platform_key, tab in platforms:
+        data = metadata.get(platform_key, {})
+        with tab:
+            if data:
+                st.markdown("**Title:**")
+                st.code(data.get("title", ""), language="text")
+                st.markdown("**Caption / Description:**")
+                caption = data.get("caption", "")
+                hashtags = " ".join([f"#{t}" for t in data.get("hashtags", [])])
+                full_caption = f"{caption}\n\n{hashtags}".strip()
+                st.code(full_caption, language="text")
+            else:
+                st.info(tr("No recommendations generated for this platform."))
+
 def _render_generation_task_snapshot(task_id, task):
     """根据状态存储中的快照渲染进度、失败原因或最终成片。"""
     if not task:
@@ -1499,6 +1532,8 @@ def _render_generation_task_snapshot(task_id, task):
             f"failed to render generated video preview: task_id={task_id}, "
             f"video_files={video_files}, error={exc}"
         )
+
+    _render_social_metadata(task_id)
 
     _render_generation_logs(task_id)
     if st.session_state.get("handled_generation_task_id") != task_id:
@@ -2245,6 +2280,21 @@ def _render_script_settings(panel, params):
                         min_value=llm.MIN_SCRIPT_PARAGRAPH_NUMBER,
                         max_value=llm.MAX_SCRIPT_PARAGRAPH_NUMBER,
                         key="paragraph_number_input",
+                    )
+                    st.session_state.setdefault("video_duration_input", 0)
+                    params.video_duration = st.number_input(
+                        tr("Target Video Duration (Seconds)"),
+                        min_value=0,
+                        max_value=3600,
+                        step=10,
+                        key="video_duration_input",
+                        help=tr("0 means automatic duration based on paragraphs."),
+                    )
+                    st.session_state.setdefault("generate_social_metadata_checkbox", True)
+                    params.generate_social_metadata = st.checkbox(
+                        tr("Generate Social Media Metadata (Title & Caption)"),
+                        key="generate_social_metadata_checkbox",
+                        help=tr("Automatically generate optimized title and captions for YouTube Shorts, TikTok, and Instagram."),
                     )
                     params.video_script_prompt = st.text_area(
                         tr("Custom Script Requirements"),

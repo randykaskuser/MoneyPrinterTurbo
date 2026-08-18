@@ -198,6 +198,12 @@ Output and exit status:
         help="number of generated script paragraphs, from 1 to 10 (default: 1)",
     )
     content_group.add_argument(
+        "--video-duration",
+        type=int,
+        default=None,
+        help="expected video duration in seconds (0 for auto)",
+    )
+    content_group.add_argument(
         "--video-script-prompt",
         default=None,
         help="additional requirements for LLM script generation",
@@ -533,6 +539,7 @@ def build_video_params(args: argparse.Namespace) -> VideoParams:
     optional_arg_names = [
         "video_language",
         "paragraph_number",
+        "video_duration",
         "video_script_prompt",
         "custom_system_prompt",
         "video_concat_mode",

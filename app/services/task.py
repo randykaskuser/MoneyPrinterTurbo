@@ -273,6 +273,7 @@ def generate_script(task_id, params):
             video_subject=params.video_subject,
             language=params.video_language,
             paragraph_number=params.paragraph_number,
+            video_duration=params.video_duration,
             video_script_prompt=params.video_script_prompt,
             custom_system_prompt=params.custom_system_prompt,
         )
@@ -1099,6 +1100,36 @@ def _run_pipeline(
         return _mark_task_failed(task_id, "script", error)
 
     sm.state.update_task(task_id, state=const.TASK_STATE_PROCESSING, progress=10)
+
+    if getattr(params, "generate_social_metadata", True):
+        def _generate_and_save_metadata():
+            import json
+            import os
+            from concurrent.futures import ThreadPoolExecutor
+            metadata = {}
+            platforms = ["youtube_shorts", "tiktok", "instagram_reels"]
+            with ThreadPoolExecutor(max_workers=3) as executor:
+                futures = {
+                    p: executor.submit(
+                        llm.generate_social_metadata,
+                        video_subject=params.video_subject or "video",
+                        video_script=video_script,
+                        platform=p,
+                        language=params.video_language or ""
+                    ) for p in platforms
+                }
+                for p, future in futures.items():
+                    try:
+                        metadata[p] = future.result()
+                    except Exception as e:
+                        logger.error(f"failed to generate metadata for {p}: {e}")
+            
+            task_dir = utils.task_dir(task_id)
+            with open(os.path.join(task_dir, "social_metadata.json"), "w", encoding="utf-8") as f:
+                json.dump(metadata, f, ensure_ascii=False, indent=2)
+
+        import threading
+        threading.Thread(target=_generate_and_save_metadata, daemon=True).start()
 
     if stop_at == "script":
         sm.state.update_task(
