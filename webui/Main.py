@@ -2997,6 +2997,15 @@ def _render_script_settings(panel, params):
                     _set_runtime_config(
                         "ui", "paragraph_number", params.paragraph_number
                     )
+                    params.generate_social_metadata = st.checkbox(
+                        tr("Generate Social Media Metadata (Title & Caption)"),
+                        value=config.ui.get("generate_social_metadata", False),
+                        key="generate_social_metadata_checkbox",
+                        help=tr("Automatically generate optimized title and captions for YouTube Shorts, TikTok, and Instagram."),
+                    )
+                    _set_runtime_config(
+                        "ui", "generate_social_metadata", params.generate_social_metadata
+                    )
                     params.video_script_prompt = st.text_area(
                         tr("Custom Script Requirements"),
                         height=100,

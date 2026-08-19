@@ -1361,7 +1361,35 @@ def _run_pipeline(
         )
     cross_post_state = const.CROSS_POST_STATE_PENDING if should_cross_post else None
 
+    if getattr(params, "generate_social_metadata", False):
+        import json
+        from concurrent.futures import ThreadPoolExecutor
+        metadata_output = {}
+        platforms_to_gen = ["youtube_shorts", "tiktok", "instagram_reels"]
+        logger.info(f"generating social metadata for task: {task_id}")
+        
+        with ThreadPoolExecutor(max_workers=3) as executor:
+            futures = {
+                p: executor.submit(
+                    llm.generate_social_metadata,
+                    video_subject=params.video_subject or "video",
+                    video_script=video_script,
+                    platform=p,
+                    language=params.video_language or ""
+                ) for p in platforms_to_gen
+            }
+            for p, future in futures.items():
+                try:
+                    metadata_output[p] = future.result()
+                except Exception as e:
+                    logger.error(f"failed to generate social metadata for {p}: {e}")
+        
+        metadata_path = os.path.join(task_dir, "social_metadata.json")
+        with open(metadata_path, "w", encoding="utf-8") as f:
+            json.dump(metadata_output, f, ensure_ascii=False, indent=2)
+
     kwargs = {
+
         "videos": final_video_paths,
         "combined_videos": combined_video_paths,
         "script": video_script,
