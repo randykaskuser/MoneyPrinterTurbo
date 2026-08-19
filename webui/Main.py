@@ -2994,6 +2994,15 @@ def _render_script_settings(panel, params):
                         max_value=llm.MAX_SCRIPT_PARAGRAPH_NUMBER,
                         key="paragraph_number_input",
                     )
+                    st.session_state.setdefault("video_duration_input", 0)
+                    params.video_duration = st.number_input(
+                        tr("Target Video Duration (Seconds)"),
+                        min_value=0,
+                        max_value=3600,
+                        step=10,
+                        key="video_duration_input",
+                        help=tr("Target Video Duration Help"),
+                    )
                     _set_runtime_config(
                         "ui", "paragraph_number", params.paragraph_number
                     )
@@ -3045,6 +3054,7 @@ def _render_script_settings(panel, params):
                                 video_subject=params.video_subject,
                                 language=params.video_language,
                                 paragraph_number=params.paragraph_number,
+                                video_duration=params.video_duration,
                                 video_script_prompt=params.video_script_prompt,
                                 custom_system_prompt=params.custom_system_prompt,
                             )

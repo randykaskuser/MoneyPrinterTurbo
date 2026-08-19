@@ -15,6 +15,8 @@
     "Script Language": "生成视频脚本的语言",
     "Advanced Script Settings": "高级脚本设置",
     "Script Paragraph Number": "文案段落数量",
+    "Target Video Duration (Seconds)": "目标视频时长 (秒)",
+    "Target Video Duration Help": "0 表示根据段落自动计算时长。",
     "Custom Script Requirements": "自定义文案要求",
     "Custom Script Requirements Placeholder": "例如：语气更轻松，适合小红书风格，面向年轻用户，开头更有悬念",
     "Custom System Prompt": "系统提示词",

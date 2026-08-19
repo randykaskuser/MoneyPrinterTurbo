@@ -466,6 +466,7 @@ def build_script_prompt(
     video_subject: str,
     language: str = "",
     paragraph_number: int = 1,
+    video_duration: int = 0,
     video_script_prompt: str = "",
     custom_system_prompt: str = "",
 ) -> str:
@@ -486,6 +487,9 @@ def build_script_prompt(
 - video subject: {video_subject}
 - number of paragraphs: {paragraph_number}
 """.rstrip()
+    if video_duration and video_duration > 0:
+        target_words = int(video_duration * 1.8)
+        prompt += f"\n- expected video duration: {video_duration} seconds (CRITICAL: Write a script that takes EXACTLY this long to read aloud. As a guide, target roughly {target_words} words)."
     if language:
         prompt += f"\n- language: {language}"
     if video_script_prompt:
@@ -502,6 +506,7 @@ def generate_script(
     video_subject: str,
     language: str = "",
     paragraph_number: int = 1,
+    video_duration: int = 0,
     video_script_prompt: str = "",
     custom_system_prompt: str = "",
     app_config=None,
@@ -517,6 +522,7 @@ def generate_script(
         video_subject=video_subject,
         language=language,
         paragraph_number=paragraph_number,
+        video_duration=video_duration,
         video_script_prompt=video_script_prompt,
         custom_system_prompt=custom_system_prompt,
     )
@@ -524,6 +530,7 @@ def generate_script(
     logger.info(
         "generating video script: "
         f"subject={video_subject}, paragraph_number={paragraph_number}, "
+        f"video_duration={video_duration}, "
         f"has_custom_prompt={bool(video_script_prompt.strip())}, "
         f"has_custom_system_prompt={bool(custom_system_prompt.strip())}"
     )
